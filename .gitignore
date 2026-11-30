@@ -1,0 +1,19 @@
+# Never commit secrets from the lab
+*.key
+client.keys
+wazuh-install-files.tar
+wazuh-passwords.txt
+*.pem
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# VM images
+*.ova
+*.vdi
+*.vmdk
