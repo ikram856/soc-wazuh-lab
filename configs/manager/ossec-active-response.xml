@@ -1,0 +1,23 @@
+<!--
+  Active Response — automatic IP blocking (scenario 5)
+  Add inside <ossec_config> of /var/ossec/etc/ossec.conf on the Wazuh manager,
+  then: sudo systemctl restart wazuh-manager
+
+  firewall-drop is a built-in Wazuh script: it adds an iptables DROP rule for the
+  source IP on the agent that raised the alert (location = local), and removes it
+  after <timeout> seconds.
+-->
+
+<command>
+  <name>firewall-drop</name>
+  <executable>firewall-drop</executable>
+  <timeout_allowed>yes</timeout_allowed>
+</command>
+
+<active-response>
+  <disabled>no</disabled>
+  <command>firewall-drop</command>
+  <location>local</location>
+  <rules_id>5710</rules_id>   <!-- SSH rule that triggers the block (value used in the lab) -->
+  <timeout>600</timeout>      <!-- block duration in seconds (10 min) -->
+</active-response>

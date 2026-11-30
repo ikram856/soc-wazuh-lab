@@ -1,0 +1,56 @@
+<!--
+  Custom rules — Nmap port-scan detection via iptables logs
+  File: /var/ossec/etc/rules/local_rules.xml (Wazuh manager)
+
+  Based on the community repository https://github.com/Satz-N-Sentry/wazuh-nmap-detection,
+  adapted for this lab (XML syntax fix + match adjusted to the local iptables log format,
+  <mitre> tags added so alerts are mapped to ATT&CK in the dashboard).
+
+  Detection chain:
+    Nmap (Kali) -> iptables LOG "PORTSCAN: " -> kernel log -> Wazuh -> rule 100099 -> 100100/100101/100102
+
+  MITRE ATT&CK: T1046 Network Service Discovery
+-->
+
+<group name="portscan,scan,custom,">
+
+  <!-- Parent rule: catches every iptables line tagged with the PORTSCAN prefix.
+       Child of built-in rule 4100 (firewall events), raised to level 3 so the children can fire. -->
+  <rule id="100099" level="3">
+    <if_sid>4100</if_sid>
+    <match>PORTSCAN</match>
+    <description>Firewall portscan event detected</description>
+    <group>firewall,recon,</group>
+  </rule>
+
+  <rule id="100100" level="15" ignore="0">
+    <if_sid>100099</if_sid>
+    <match>PROTO=TCP</match>
+    <description>Detected TCP SYN port scan via iptables log</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,pci_dss_11.4,</group>
+  </rule>
+
+  <rule id="100101" level="15" ignore="0">
+    <if_sid>100099</if_sid>
+    <match>PROTO=UDP</match>
+    <description>Detected UDP port scan via iptables log</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,pci_dss_11.4,</group>
+  </rule>
+
+  <rule id="100102" level="15" ignore="0">
+    <if_sid>100099</if_sid>
+    <match>PROTO=ICMP</match>
+    <description>Detected ICMP scan via iptables log</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,pci_dss_11.4,</group>
+  </rule>
+
+</group>
